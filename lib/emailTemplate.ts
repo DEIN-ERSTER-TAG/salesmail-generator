@@ -120,26 +120,26 @@ function buildBerufsmediumSection(formate: FormatData[], p: P): string {
     lines.push("");
     if (f.type === "sprachnachricht") {
       lines.push(
-        `${bullet}**Sprachnachricht:** ${cap(p.IhreEure)} Azubis stellen ${p.IhrenEuren} Beruf per Sprachnachricht vor – selbst eingesprochen oder KI-gestützt. Dazu wird ${p.IhrEuer} Beruf in unseren **Mini-Games** und im **Azubi-Chat** erlebbar.`
+        `${bullet}**Sprachnachricht:** ${cap(p.IhreEure)} Azubis stellen ${p.IhrenEuren} Beruf per Sprachnachricht vor, selbst eingesprochen oder KI-gestützt. Dazu wird ${p.IhrEuer} Beruf in unseren **Mini-Games** und im **Azubi-Chat** erlebbar.`
       );
     }
     if (f.type === "kurzerklart") {
       lines.push(
-        `${bullet}**#kurzerklärt:** ${cap(p.IhrEuer)} Ausbildungsberuf kompakt und unterhaltsam erklärt – wir übernehmen die komplette Produktion.`
+        `${bullet}**#kurzerklärt:** ${cap(p.IhrEuer)} Ausbildungsberuf kompakt und unterhaltsam erklärt. Wir übernehmen die komplette Produktion.`
       );
       const bsp = beispielZeile(f);
       if (bsp) lines.push(bsp);
     }
     if (f.type === "360grad") {
       lines.push(
-        `${bullet}**360-Grad-Rundgang:** Authentische Einblicke in ${p.IhreEure} Ausbildungs- und Betriebsräume. Gerne schicke ich ${p.IhnenDir} unsere VR-Brille für 2–3 Wochen zum Testen zu.`
+        `${bullet}**360-Grad-Rundgang:** Authentische Einblicke in ${p.IhreEure} Ausbildungs- und Betriebsräume. Gerne schicke ich ${p.IhnenDir} unsere VR-Brille für 2 bis 3 Wochen zum Testen zu.`
       );
       const bsp = beispielZeile(f);
       if (bsp) lines.push(bsp);
     }
     if (f.type === "ar-avatar") {
       lines.push(
-        `${bullet}**AR-Avatar:** Aus einer GameCard in ${p.IhrerEurer} CI „ersteht“ ein 3D-Avatar ${p.IhrerEurer} Azubis auf – für Schule, Messe und zu Hause. ${p.schauenSich} gerne ein [BEISPIELVIDEO](${LINKS.arBeispiel}) an.`
+        `${bullet}**AR-Avatar:** Aus einer GameCard in ${p.IhrerEurer} CI „ersteht“ ein 3D-Avatar ${p.IhrerEurer} Azubis auf, nutzbar in der Schule, auf Messen und zu Hause. ${p.schauenSich} gerne ein [BEISPIELVIDEO](${LINKS.arBeispiel}) an.`
       );
     }
   });
@@ -188,12 +188,13 @@ function svPreisFuerFormat(type: FormatData["type"], svGebiet: SvGebiet): number
 
 function buildKostenSection(formate: FormatData[], svGebiet: SvGebiet): string {
   const lines: string[] = ["Kosten (netto)", ""];
-  formate.forEach((f) => {
+  formate.forEach((f, i) => {
     const prod = PRODUKTION_PREISE[f.type];
     const sv = svPreisFuerFormat(f.type, svGebiet);
-    lines.push(
-      `${FORMAT_LABELS[f.type]}: ${formatPreis(prod)} € Produktion${prod > 0 ? " einmalig" : ""} · ${formatPreis(sv)} € Schulvermarktung jährlich`
-    );
+    if (i > 0) lines.push("");
+    lines.push(FORMAT_LABELS[f.type]);
+    lines.push(`Produktion: ${formatPreis(prod)} €${prod > 0 ? " einmalig" : ""}`);
+    lines.push(`Schulvermarktung: ${formatPreis(sv)} € jährlich`);
   });
   lines.push("");
   lines.push("Die Laufzeit der Schulvermarktung beträgt 12 Monate.");
@@ -212,17 +213,17 @@ export function generateEmail(data: FormData): { betreff: string; text: string }
   if (anrede) lines.push(anrede);
   lines.push("");
   lines.push(
-    "vielen Dank für das sehr nette Gespräch zu DEIN ERSTER TAG, dem größten Schulprogramm für Berufsorientierung in Deutschland. Hier die wichtigsten Infos im Überblick:"
+    "vielen Dank für das sehr nette Gespräch zu DEIN ERSTER TAG, dem größten Schulprogramm für Berufsorientierung in Deutschland."
   );
+  lines.push("Hier die wichtigsten Infos im Überblick:");
 
   if (data.praesentation) {
     const praesi = siezen ? "Ihre Präsentation" : mehrzahl ? "Eure Präsentation" : "Deine Präsentation";
     lines.push("");
     lines.push(praesi);
     lines.push("");
-    lines.push(
-      `[${data.praesentation.url}](${data.praesentation.url}) – Passwort: ${data.praesentation.password}`
-    );
+    lines.push(`[${data.praesentation.url}](${data.praesentation.url})`);
+    lines.push(`Passwort: ${data.praesentation.password}`);
   }
 
   if (hasFormate) {
@@ -263,11 +264,11 @@ export function generateEmail(data: FormData): { betreff: string; text: string }
           : `Gerne stehe ich dir für ein Gespräch zur Verfügung. Buch dir dazu einfach einen Termin in meinem ${kalender}.`
     );
   } else if (siezen) {
-    lines.push("Ich freue mich auf Ihr Feedback – bei Fragen melden Sie sich gerne jederzeit.");
+    lines.push("Ich freue mich auf Ihr Feedback. Bei Fragen melden Sie sich gerne jederzeit.");
   } else if (mehrzahl) {
-    lines.push("Ich freue mich auf euer Feedback – bei Fragen meldet euch gerne jederzeit.");
+    lines.push("Ich freue mich auf euer Feedback. Bei Fragen meldet euch gerne jederzeit.");
   } else {
-    lines.push("Ich freue mich auf dein Feedback – bei Fragen melde dich gerne jederzeit.");
+    lines.push("Ich freue mich auf dein Feedback. Bei Fragen melde dich gerne jederzeit.");
   }
 
   lines.push("");
