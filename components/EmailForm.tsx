@@ -449,23 +449,10 @@ export default function EmailForm({ data, onChange }: Props) {
               type="checkbox"
               checked={data.anhang}
               onChange={(e) =>
-                onChange({ ...data, anhang: e.target.checked, formalAngebot: e.target.checked ? false : data.formalAngebot })
+                onChange({ ...data, anhang: e.target.checked })
               }
             />
             <span className="text-sm font-medium">Angebot im Anhang</span>
-          </label>
-        </div>
-
-        <div className="mb-3">
-          <label className="flex items-center gap-2 cursor-pointer" style={{ marginBottom: 0 }}>
-            <input
-              type="checkbox"
-              checked={data.formalAngebot}
-              onChange={(e) =>
-                onChange({ ...data, formalAngebot: e.target.checked, anhang: e.target.checked ? false : data.anhang })
-              }
-            />
-            <span className="text-sm font-medium">Kein Angebot im Anhang. Anbieten.</span>
           </label>
         </div>
 
@@ -479,18 +466,10 @@ export default function EmailForm({ data, onChange }: Props) {
                   checked={data.abschluss === opt}
                   onChange={() => set("abschluss", opt)}
                 />
-                <span className="text-sm font-medium">{opt === "nachhaken" ? "Nachhaken" : "Follow-up Termin"}</span>
+                <span className="text-sm font-medium">{opt === "nachhaken" ? "Kein Termin" : "Follow-up Termin"}</span>
               </label>
             ))}
           </div>
-          {data.abschluss === "nachhaken" && (
-            <input
-              type="text"
-              placeholder="Zeitraum (z.B. Ende Juli)"
-              value={data.nachhakenZeitraum}
-              onChange={(e) => set("nachhakenZeitraum", e.target.value)}
-            />
-          )}
           {data.abschluss === "followup" && (
             <div className="flex gap-2 mt-1.5">
               <input

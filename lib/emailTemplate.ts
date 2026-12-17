@@ -10,21 +10,23 @@ import {
   CALENDLY_LINKS,
 } from "./types";
 
+const LINKS = {
+  medienbox: "https://www.deinerstertag.de/schulen/medienbox/",
+  videostunde: "https://www.deinerstertag.de/schulen/videostunde/",
+  schulsuche: "https://www.deinerstertag.de/schulsuche/",
+  arBeispiel: "https://youtube.com/shorts/qoy8ReZhoMY",
+};
 
 interface P {
   IhrEuer: string;
   IhnenDir: string;
-  SieIhr: string;
   IhreEure: string;
   IhrerEurer: string;
   IhremEurem: string;
   IhrenEuren: string;
   erhaltenErhaltet: string;
-  gebenGebt: string;
-  findenFindet: string;
-  sendeZu: string;
-  ueberzeugtSelbst: string;
-  gebtBescheid: string;
+  SieIhr: string;
+  schauenSich: string;
 }
 
 function pron(siezen: boolean, mehrzahl = false): P {
@@ -32,17 +34,13 @@ function pron(siezen: boolean, mehrzahl = false): P {
     return {
       IhrEuer: "Ihr",
       IhnenDir: "Ihnen",
-      SieIhr: "Sie",
       IhreEure: "Ihre",
       IhrerEurer: "Ihrer",
       IhremEurem: "Ihrem",
       IhrenEuren: "Ihren",
       erhaltenErhaltet: "erhalten",
-      gebenGebt: "geben",
-      findenFindet: "finden Sie",
-      sendeZu: "sende ich Ihnen",
-      ueberzeugtSelbst: "Überzeugen Sie sich",
-      gebtBescheid: "geben Sie mir",
+      SieIhr: "Sie",
+      schauenSich: "Schauen Sie sich",
     };
   }
   // Duzen, eine Person: dein/deine …
@@ -50,34 +48,26 @@ function pron(siezen: boolean, mehrzahl = false): P {
     return {
       IhrEuer: "dein",
       IhnenDir: "dir",
-      SieIhr: "du",
       IhreEure: "deine",
       IhrerEurer: "deiner",
       IhremEurem: "deinem",
       IhrenEuren: "deinen",
       erhaltenErhaltet: "erhältst",
-      gebenGebt: "gibst",
-      findenFindet: "findest du",
-      sendeZu: "sende ich dir",
-      ueberzeugtSelbst: "Überzeug dich",
-      gebtBescheid: "gib mir",
+      SieIhr: "du",
+      schauenSich: "Schau dir",
     };
   }
   // Duzen, mehrere Personen
   return {
-    IhrEuer: "Euer",
-    IhnenDir: mehrzahl ? "euch" : "dir",
-    SieIhr: "ihr",
-    IhreEure: "Eure",
+    IhrEuer: "euer",
+    IhnenDir: "euch",
+    IhreEure: "eure",
     IhrerEurer: "eurer",
     IhremEurem: "eurem",
     IhrenEuren: "euren",
     erhaltenErhaltet: "erhaltet",
-    gebenGebt: "gebt",
-    findenFindet: "findet ihr",
-    sendeZu: mehrzahl ? "sende ich euch" : "sende ich dir",
-    ueberzeugtSelbst: mehrzahl ? "Überzeugt euch" : "Überzeug dich",
-    gebtBescheid: mehrzahl ? "gebt mir" : "gib mir",
+    SieIhr: "ihr",
+    schauenSich: "Schaut euch",
   };
 }
 
@@ -113,148 +103,81 @@ function formatPreis(n: number): string {
   return n.toLocaleString("de-DE");
 }
 
+function beispielZeile(f: FormatData): string | null {
+  if (!f.beispielTitel) return null;
+  const url = f.beispielLink
+    ? (f.beispielLink.startsWith("http") ? f.beispielLink : `https://${f.beispielLink}`)
+    : "";
+  return `BEISPIELPRODUKTION: ${url ? `[${f.beispielTitel}](${url})` : f.beispielTitel}`;
+}
+
 function buildBerufsmediumSection(formate: FormatData[], p: P): string {
   const bullet = formate.length > 1 ? "▪ " : "";
   const lines: string[] = [];
   lines.push(`${cap(p.IhrEuer)} Berufsmedium`);
-  lines.push("");
 
   formate.forEach((f) => {
+    lines.push("");
     if (f.type === "sprachnachricht") {
       lines.push(
-        `${bullet}Durch eine **Sprachnachricht** wird ${p.IhrEuer} Beruf bei uns lebendig und authentisch dargestellt. Die Vertonung kann entweder direkt durch eine oder einen ${p.IhrerEurer} Auszubildenden erfolgen oder alternativ KI-gestützt produziert werden. Darüber hinaus wird ${p.IhrEuer} Beruf in unseren **Mini-Games** und im **Azubi-Chat** erkundet und entdeckt.`
+        `${bullet}**Sprachnachricht:** ${cap(p.IhreEure)} Azubis stellen ${p.IhrenEuren} Beruf per Sprachnachricht vor – selbst eingesprochen oder KI-gestützt. Dazu wird ${p.IhrEuer} Beruf in unseren **Mini-Games** und im **Azubi-Chat** erlebbar.`
       );
-      lines.push("");
     }
     if (f.type === "kurzerklart") {
       lines.push(
-        `${bullet}Mit **#kurzerklärt** präsentieren wir einen Ausbildungsberuf auf unterhaltsame, moderne und kompakte Weise. Wir begleiten den gesamten Produktionsprozess – vom Kickoff über das Drehbuch bis hin zu Schnitt und Vertonung.`
+        `${bullet}**#kurzerklärt:** ${cap(p.IhrEuer)} Ausbildungsberuf kompakt und unterhaltsam erklärt – wir übernehmen die komplette Produktion.`
       );
-      if (f.beispielTitel) {
-        const url = f.beispielLink
-          ? (f.beispielLink.startsWith("http") ? f.beispielLink : `https://${f.beispielLink}`)
-          : "";
-        const ex = url ? `[${f.beispielTitel}](${url})` : f.beispielTitel;
-        lines.push(`--> Hier eine Beispielproduktion: ${ex}`);
-      }
-      lines.push("");
+      const bsp = beispielZeile(f);
+      if (bsp) lines.push(bsp);
     }
     if (f.type === "360grad") {
       lines.push(
-        `${bullet}Mit einem aufregenden **360-Grad-Rundgang** ${p.gebenGebt} ${p.SieIhr} Schüler*innen authentische Einblicke in ${p.IhreEure} Ausbildungs- und Betriebsräume. ${p.ueberzeugtSelbst} selbst von der Wirkung unserer 360°-Filme: ${p.gebtBescheid} einfach kurz Bescheid, dann ${p.sendeZu} unsere VR-Brille für 2–3 Wochen zum unverbindlichen Ausprobieren zu.`
+        `${bullet}**360-Grad-Rundgang:** Authentische Einblicke in ${p.IhreEure} Ausbildungs- und Betriebsräume. Gerne schicke ich ${p.IhnenDir} unsere VR-Brille für 2–3 Wochen zum Testen zu.`
       );
-      if (f.beispielTitel) {
-        const url = f.beispielLink
-          ? (f.beispielLink.startsWith("http") ? f.beispielLink : `https://${f.beispielLink}`)
-          : "";
-        const ex = url ? `[${f.beispielTitel}](${url})` : f.beispielTitel;
-        lines.push(`--> Hier eine Beispielproduktion: ${ex}`);
-      }
-      lines.push("");
+      const bsp = beispielZeile(f);
+      if (bsp) lines.push(bsp);
     }
     if (f.type === "ar-avatar") {
       lines.push(
-        `${bullet}Mit einem **Augmented-Reality-Avatar** lassen wir aus einer GameCard in ${p.IhrerEurer} CI und ${p.IhrerEurer} Arbeitskleidung ein 3D-Avatar ${p.IhrerEurer} Azubis „auferstehen" – Schüler*innen können mit diesem Avatar interagieren: in der Schule, auf Messen oder zu Hause, denn die GameCard funktioniert zugleich als Visitenkarte.`
+        `${bullet}**AR-Avatar:** Aus einer GameCard in ${p.IhrerEurer} CI „ersteht“ ein 3D-Avatar ${p.IhrerEurer} Azubis auf – für Schule, Messe und zu Hause. ${p.schauenSich} gerne ein [BEISPIELVIDEO](${LINKS.arBeispiel}) an.`
       );
-      lines.push(
-        `--> Den allerersten Prototyp gibt es [hier](https://youtube.com/shorts/qoy8ReZhoMY) zu sehen (Hinweis: Der Prototyp befindet sich noch in der Konzeptionsphase und wird in den nächsten Wochen weiterentwickelt.)`
-      );
-      lines.push("");
     }
   });
 
-  // trim trailing blank lines so no extra spacing before next section
-  return lines.join("\n").replace(/\n+$/, "");
-}
-
-function buildSVSection(gebiet: SvGebiet, p: P, partnerschulenText: string): string {
-  const medienboxLink = "https://www.deinerstertag.de/schulen/medienbox/";
-  const videostundeLink = "https://www.deinerstertag.de/schulen/videostunde/";
-  const schulsuche = "https://www.deinerstertag.de/schulsuche/";
-  const phrase = gebietPhrase(gebiet, p);
-  const zugang =
-    gebiet === "bundesweit"
-      ? "einen bundesweiten Zugang zu Schüler*innen"
-      : `einen direkten Zugang zu Schüler*innen ${phrase}`;
-
-  const lines: string[] = [];
-  lines.push("Unsere Schulvermarktung");
-  lines.push("");
-  lines.push(
-    `${cap(p.IhreEure)} Medien erreichen Schulen ${phrase} über drei zentrale Wege: unsere kostenfrei ausleihbare Medienbox (${medienboxLink}), unsere Videostunde (${videostundeLink}) mit praxisnahen Berufseinblicken direkt im Klassenzimmer sowie die Berufsberatung der Arbeitsagenturen. Mehr als die Hälfte aller deutschen Arbeitsagenturen nutzt unsere Formate bereits an Schulen und auf Messen.`
-  );
-  lines.push("");
-  lines.push(
-    `So ermöglichen wir ${p.IhnenDir} ${zugang} – mit einem Schülerkontakt, der bis zu 90 % günstiger ist als auf Schülermessen.`
-  );
-  if (partnerschulenText) {
-    lines.push("");
-    lines.push(partnerschulenText);
-  }
-  lines.push("");
-  lines.push(
-    `Auf unserer Schulsuche (${schulsuche}) ${p.findenFindet}, welche Schulen und Arbeitsagenturen derzeit ${phrase} bei uns aktiv sind.`
-  );
   return lines.join("\n");
 }
 
-// Unbefristete Nutzungsrechte: #kurzerklärt / 360-Grad.
-// Befristete Nutzungsrechte (bis Ende Vertragslaufzeit): Sprachnachricht / AR-Avatar.
-const UNBEFRISTET_TYPES: FormatData["type"][] = ["kurzerklart", "360grad"];
-
-const FORMAT_PHRASE_DATIV: Record<FormatData["type"], string> = {
-  kurzerklart: "#kurzerklärt",
-  "360grad": "den 360-Grad-Rundgängen",
-  sprachnachricht: "den Sprachnachrichten und den Mini-Games",
-  "ar-avatar": "dem AR-Avatar",
-};
-
-function joinNatural(items: string[]): string {
-  if (items.length <= 1) return items[0] ?? "";
-  return items.slice(0, -1).join(", ") + " und " + items[items.length - 1];
-}
-
-function buildNutzungsrechteSection(formate: FormatData[], p: P): string {
-  const unbefristet = formate
-    .filter((f) => UNBEFRISTET_TYPES.includes(f.type))
-    .map((f) => FORMAT_PHRASE_DATIV[f.type]);
-  const befristet = formate
-    .filter((f) => !UNBEFRISTET_TYPES.includes(f.type))
-    .map((f) => FORMAT_PHRASE_DATIV[f.type]);
-  const medium = formate.length === 1 ? `${p.IhremEurem} Medium` : `${p.IhrenEuren} Medien`;
-
-  let suffix: string;
-  if (befristet.length === 0) {
-    suffix =
-      "zur unbefristeten freien Nutzung auf Messen, der Website, Social Media oder Events – auch über den Vertragszeitraum hinaus.";
-  } else if (unbefristet.length === 0) {
-    suffix =
-      "zur freien Nutzung auf Messen, der Website, Social Media oder Events – bis zum Ende der Vertragslaufzeit.";
-  } else {
-    suffix = `zur freien Nutzung auf Messen, der Website, Social Media oder Events. Bei ${joinNatural(unbefristet)} gelten die Rechte unbefristet, bei ${joinNatural(befristet)} bis zum Ende der Vertragslaufzeit.`;
-  }
-
-  const sieIhrCap = p.SieIhr.charAt(0).toUpperCase() + p.SieIhr.slice(1);
-  return `Nutzungsrechte\n\n${sieIhrCap} ${p.erhaltenErhaltet} die Rechte an ${medium} ${suffix}`;
-}
-
+// Partnerschulen-Satz ohne Schlusspunkt; die Schulsuche wird angehängt.
 function buildPartnerschulenText(data: FormData, siezen: boolean, mehrzahl: boolean): string {
   if (data.partnerschulenModus === "regional") {
     const umkreis = data.partnerschulenUmkreis || "??";
     const ort = data.partnerschulenOrt || "??";
     const anzahl = data.partnerschulenAnzahl || "??";
     const standortGen = siezen ? "Ihres" : mehrzahl ? "eures" : "deines";
-    return `Im ${umkreis} km Umkreis ${standortGen} Standorts in ${ort} sind das bereits über **${anzahl}** **Partnerschulen**.`;
+    return `Im ${umkreis} km Umkreis ${standortGen} Standorts in ${ort} sind das bereits über **${anzahl} Partnerschulen**`;
   }
   if (data.partnerschulenModus === "bundesland") {
     const bl = data.partnerschulenBundesland || "??";
     const anzahl = data.partnerschulenBundeslandAnzahl || "??";
-    return `In ${bl} arbeiten wir derzeit mit **${anzahl}** **Schulen** zusammen.`;
+    return `In ${bl} arbeiten wir derzeit mit **${anzahl} Schulen** zusammen`;
   }
   if (data.partnerschulenModus === "deutschlandweit") {
-    return "In Deutschland arbeiten wir mit **8.800 Schulen** (von insgesamt **13.000 Oberschulen**) zusammen.";
+    return "In Deutschland arbeiten wir mit **8.800 Schulen** (von insgesamt **13.000 Oberschulen**) zusammen";
   }
   return "";
+}
+
+function buildSVSection(gebiet: SvGebiet, p: P, partnerschulenText: string): string {
+  const phrase = gebietPhrase(gebiet, p);
+  const schulsuche = partnerschulenText
+    ? `${partnerschulenText} ([Schulsuche](${LINKS.schulsuche})).`
+    : `Welche Schulen ${phrase} aktiv sind, zeigt unsere [Schulsuche](${LINKS.schulsuche}).`;
+
+  return [
+    "Unsere Schulvermarktung",
+    "",
+    `${cap(p.IhreEure)} Medien erreichen Schüler*innen ${phrase} über unsere [Medienbox](${LINKS.medienbox}), die [Videostunde](${LINKS.videostunde}) und die Berufsberatung der Arbeitsagenturen. Ein Schülerkontakt kostet so bis zu 90 % weniger als auf Schülermessen. ${schulsuche}`,
+  ].join("\n");
 }
 
 function svPreisFuerFormat(type: FormatData["type"], svGebiet: SvGebiet): number {
@@ -264,21 +187,14 @@ function svPreisFuerFormat(type: FormatData["type"], svGebiet: SvGebiet): number
 }
 
 function buildKostenSection(formate: FormatData[], svGebiet: SvGebiet): string {
-  const showFormatName = formate.length > 1;
-  const lines: string[] = [];
-  lines.push("Kosten (netto)");
-  lines.push("");
-
-  formate.forEach((f, i) => {
-    if (i > 0) lines.push("");
-    if (showFormatName) lines.push(FORMAT_LABELS[f.type]);
+  const lines: string[] = ["Kosten (netto)", ""];
+  formate.forEach((f) => {
     const prod = PRODUKTION_PREISE[f.type];
+    const sv = svPreisFuerFormat(f.type, svGebiet);
     lines.push(
-      `Konzeption & Produktion: ${formatPreis(prod)} €${prod > 0 ? " einmalig" : ""}`
+      `${FORMAT_LABELS[f.type]}: ${formatPreis(prod)} € Produktion${prod > 0 ? " einmalig" : ""} · ${formatPreis(sv)} € Schulvermarktung jährlich`
     );
-    lines.push(`Schulvermarktung: ${formatPreis(svPreisFuerFormat(f.type, svGebiet))} € jährlich`);
   });
-
   lines.push("");
   lines.push("Die Laufzeit der Schulvermarktung beträgt 12 Monate.");
   return lines.join("\n");
@@ -287,35 +203,26 @@ function buildKostenSection(formate: FormatData[], svGebiet: SvGebiet): string {
 export function generateEmail(data: FormData): { betreff: string; text: string } {
   const active = data.personen.filter((person) => person.vorname.trim() || person.nachname.trim());
   const mehrzahl = active.length > 1;
-  const p = pron(data.anredeSiezen, mehrzahl);
-  const anrede = buildAnrede(data.personen, data.anredeSiezen);
+  const siezen = data.anredeSiezen;
+  const p = pron(siezen, mehrzahl);
+  const anrede = buildAnrede(data.personen, siezen);
   const hasFormate = data.formate.length > 0;
   const lines: string[] = [];
-
-  // Einstieg + Präsentations-Block: Sie / du / ihr (Plural, sobald mehr als eine Person eingetragen ist)
-  const ein = data.anredeSiezen
-    ? { interesse: "Ihr", dativ: "Ihnen", praesi: "Ihre Präsentation", finden: "finden Sie" }
-    : mehrzahl
-      ? { interesse: "euer", dativ: "euch", praesi: "Eure Präsentation", finden: "findet ihr" }
-      : { interesse: "dein", dativ: "dir", praesi: "Deine Präsentation", finden: "findest du" };
 
   if (anrede) lines.push(anrede);
   lines.push("");
   lines.push(
-    `vielen Dank für ${ein.interesse} Interesse an DEIN ERSTER TAG – dem größten Schulprogramm für Berufsorientierung in Deutschland.`
-  );
-  lines.push(
-    `Ich freue mich sehr, ${ein.dativ} im Folgenden weitere Informationen zu unseren Angeboten zukommen zu lassen:`
+    "vielen Dank für das sehr nette Gespräch zu DEIN ERSTER TAG, dem größten Schulprogramm für Berufsorientierung in Deutschland. Hier die wichtigsten Infos im Überblick:"
   );
 
   if (data.praesentation) {
+    const praesi = siezen ? "Ihre Präsentation" : mehrzahl ? "Eure Präsentation" : "Deine Präsentation";
     lines.push("");
-    lines.push(ein.praesi);
+    lines.push(praesi);
     lines.push("");
-    lines.push(`Die Präsentation unseres heutigen Termins ${ein.finden} hier:`);
-    lines.push("");
-    lines.push(`[${data.praesentation.url}](${data.praesentation.url})`);
-    lines.push(`Passwort: ${data.praesentation.password}`);
+    lines.push(
+      `[${data.praesentation.url}](${data.praesentation.url}) – Passwort: ${data.praesentation.password}`
+    );
   }
 
   if (hasFormate) {
@@ -323,20 +230,12 @@ export function generateEmail(data: FormData): { betreff: string; text: string }
     lines.push(buildBerufsmediumSection(data.formate, p));
   }
 
-  const partnerschulenText = buildPartnerschulenText(data, data.anredeSiezen, mehrzahl);
   lines.push("");
-  lines.push(buildSVSection(data.svGebiet, p, partnerschulenText));
+  lines.push(buildSVSection(data.svGebiet, p, buildPartnerschulenText(data, siezen, mehrzahl)));
 
   if (hasFormate) {
     lines.push("");
-    lines.push(buildNutzungsrechteSection(data.formate, p));
-    lines.push("");
     lines.push(buildKostenSection(data.formate, data.svGebiet));
-  }
-
-  if (data.formalAngebot) {
-    lines.push("");
-    lines.push(`Auf Wunsch erstelle ich ${p.IhnenDir} gerne auch ein formelles, unverbindliches Angebot.`);
   }
 
   if (data.anhang) {
@@ -344,6 +243,7 @@ export function generateEmail(data: FormData): { betreff: string; text: string }
     lines.push(`Anbei ${p.erhaltenErhaltet} ${p.SieIhr} auch die formellen Angebote zu den o.g. Leistungen.`);
   }
 
+  lines.push("");
   if (data.abschluss === "followup" && (data.followUpDatum || data.followUpUhrzeit)) {
     const termin = [
       data.followUpDatum,
@@ -351,38 +251,29 @@ export function generateEmail(data: FormData): { betreff: string; text: string }
     ]
       .filter(Boolean)
       .join(" ");
-    lines.push("");
     lines.push(`Ich freue mich auf unser Follow-up am ${termin}.`);
-  } else if (data.abschluss === "nachhaken") {
-    lines.push("");
-    const zeitraum = data.nachhakenZeitraum || "demnächst";
-    let nachhakenSatz: string;
-    if (data.anredeSiezen) {
-      nachhakenSatz = `Ich freue mich auf Ihr Feedback. Bitte wenden Sie sich bei Fragen gerne an mich. Ansonsten melde ich mich ${zeitraum} wieder bei Ihnen.`;
-    } else if (mehrzahl) {
-      nachhakenSatz = `Ich freue mich auf euer Feedback. Bitte wendet euch bei Fragen gerne an mich. Ansonsten melde ich mich ${zeitraum} wieder bei euch.`;
-    } else {
-      nachhakenSatz = `Ich freue mich auf dein Feedback. Bitte wende dich bei Fragen gerne an mich. Ansonsten melde ich mich ${zeitraum} wieder bei dir.`;
-    }
-    lines.push(nachhakenSatz);
+  } else if (data.abschluss === "followup") {
+    // Follow-up gewählt, aber noch kein Termin: Calendly-Link anbieten
+    const kalender = `[KALENDER](${CALENDLY_LINKS[data.unterschrift]})`;
+    lines.push(
+      siezen
+        ? `Gerne stehe ich Ihnen für ein Gespräch zur Verfügung. Buchen Sie sich dazu einfach einen Termin in meinem ${kalender}.`
+        : mehrzahl
+          ? `Gerne stehe ich euch für ein Gespräch zur Verfügung. Bucht euch dazu einfach einen Termin in meinem ${kalender}.`
+          : `Gerne stehe ich dir für ein Gespräch zur Verfügung. Buch dir dazu einfach einen Termin in meinem ${kalender}.`
+    );
+  } else if (siezen) {
+    lines.push("Ich freue mich auf Ihr Feedback – bei Fragen melden Sie sich gerne jederzeit.");
+  } else if (mehrzahl) {
+    lines.push("Ich freue mich auf euer Feedback – bei Fragen meldet euch gerne jederzeit.");
   } else {
-    lines.push("");
-    const calendlyLink = CALENDLY_LINKS[data.unterschrift];
-    let calendlySatz: string;
-    if (data.anredeSiezen) {
-      calendlySatz = `Gerne stehe ich Ihnen für ein Gespräch zur Verfügung. Buchen Sie sich dazu einfach einen Termin in meinem [KALENDER](${calendlyLink}).`;
-    } else if (mehrzahl) {
-      calendlySatz = `Gerne stehe ich euch für ein Gespräch zur Verfügung. Bucht euch dazu einfach einen Termin in meinem [KALENDER](${calendlyLink}).`;
-    } else {
-      calendlySatz = `Gerne stehe ich dir für ein Gespräch zur Verfügung. Buch dir dazu einfach einen Termin in meinem [KALENDER](${calendlyLink}).`;
-    }
-    lines.push(calendlySatz);
+    lines.push("Ich freue mich auf dein Feedback – bei Fragen melde dich gerne jederzeit.");
   }
 
   lines.push("");
   lines.push("Mit besten Grüßen");
   lines.push("");
-  lines.push(data.anredeSiezen ? data.unterschrift : data.unterschrift.split(" ")[0]);
+  lines.push(siezen ? data.unterschrift : data.unterschrift.split(" ")[0]);
 
   return {
     betreff: "Ihr Angebot von DEIN ERSTER TAG",

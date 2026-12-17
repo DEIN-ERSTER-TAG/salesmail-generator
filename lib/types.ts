@@ -131,11 +131,9 @@ export interface FormData {
   partnerschulenBundeslandAnzahl: string;
 
   anhang: boolean;
-  formalAngebot: boolean;
   abschluss: "nachhaken" | "followup";
   followUpDatum: string;
   followUpUhrzeit: string;
-  nachhakenZeitraum: string;
 
   unterschrift: Unterschrift;
 
@@ -160,11 +158,9 @@ export const DEFAULT_FORM: FormData = {
   partnerschulenBundeslandAnzahl: "",
 
   anhang: false,
-  formalAngebot: true,
   abschluss: "nachhaken",
   followUpDatum: "",
   followUpUhrzeit: "",
-  nachhakenZeitraum: "",
 
   unterschrift: "Robert Greve",
 

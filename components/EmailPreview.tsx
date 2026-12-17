@@ -15,7 +15,6 @@ const BOLD_HEADERS = new Set([
   "Euer Berufsmedium",
   "Dein Berufsmedium",
   "Unsere Schulvermarktung",
-  "Nutzungsrechte",
   "Kosten (netto)",
   "Ihre Präsentation",
   "Deine Präsentation",
@@ -30,8 +29,9 @@ const BOLD_ITALIC_NAMES = new Set([
 ]);
 
 // Combined regex: [text](url) | word (url) | **bold**
+// "word" darf nicht mit ( oder [ beginnen, sonst frisst es z.B. "([Schulsuche](url))".
 const INLINE_REGEX =
-  /\[([^\]]+)\]\((https?:\/\/[^)]+)\)|(\S+)\s*\((https?:\/\/[^)]+)\)|\*\*([^*]+)\*\*/g;
+  /\[([^\]]+)\]\((https?:\/\/[^)]+)\)|([^\s(\[]\S*)\s*\((https?:\/\/[^)]+)\)|\*\*([^*]+)\*\*/g;
 
 function parseInlineReact(text: string): React.ReactNode {
   const parts: React.ReactNode[] = [];
